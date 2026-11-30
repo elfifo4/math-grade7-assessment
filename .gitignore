@@ -1,0 +1,21 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+# Python test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+# Local dependencies, secrets and output
+node_modules/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/
+*.zip
