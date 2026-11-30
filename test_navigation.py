@@ -41,6 +41,20 @@ with sync_playwright() as p:
     page.click('#next');expect(page.locator('.qprompt')).to_be_focused()
     page.go_back();expect(page.locator('#answer')).to_be_focused()
     page.go_forward();expect(page.locator('.qprompt')).to_be_focused()
+    # Enter advances only for a non-blank answer; zero is a valid input.
+    page.evaluate("state.ids=['1-0','1-2'];state.pos=0;state.answers={};state.finished=false;save();renderQ()")
+    first=page.url
+    page.locator('#answer').press('Enter');assert page.url==first
+    page.locator('#answer').fill('   ')
+    page.locator('#answer').press('Enter');assert page.url==first
+    page.locator('#answer').fill('0')
+    page.locator('#answer').press('Enter');assert page.url.endswith('/question/2')
+    expect(page.locator('#answer')).to_be_focused()
+    page.go_back();expect(page.locator('#answer')).to_have_value('0')
+    page.locator('#answer').press('Enter');assert page.url.endswith('/question/2')
+    page.locator('#answer').fill('-7')
+    page.locator('#answer').press('Enter');assert page.url.endswith('/report')
+    expect(page.locator('.score')).to_be_visible()
     assert not errors,errors
     print('PASS: Chromium in-memory storage navigation, answer history, restore, home, resume, report, practice, stale links')
     browser.close()
