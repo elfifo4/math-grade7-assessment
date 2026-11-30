@@ -30,6 +30,17 @@ with sync_playwright() as p:
     expect(page.locator('[role=status]')).to_contain_text('אינה שמורה')
     page.go_forward();expect(page.locator('.qprompt')).to_be_visible();assert page.url==practice
     page.evaluate("location.hash='#/diagnostic/not-a-session/question/1'");expect(page.locator('h1')).to_have_text('מוכנים לחנוכה?');assert page.url==url
+    # Deterministic sequence: text, text, then multiple choice.
+    page.evaluate("start('diagnostic',0);state.ids=['1-0','1-2','1-1'];state.pos=0;save();renderQ()")
+    expect(page.locator('#answer')).to_be_focused()
+    page.keyboard.type('-6')
+    page.click('#next');expect(page.locator('#answer')).to_be_focused()
+    page.click('#prev');expect(page.locator('#answer')).to_be_focused()
+    expect(page.locator('#answer')).to_have_value('-6')
+    page.go_back();expect(page.locator('#answer')).to_be_focused()
+    page.click('#next');expect(page.locator('.qprompt')).to_be_focused()
+    page.go_back();expect(page.locator('#answer')).to_be_focused()
+    page.go_forward();expect(page.locator('.qprompt')).to_be_focused()
     assert not errors,errors
     print('PASS: Chromium in-memory storage navigation, answer history, restore, home, resume, report, practice, stale links')
     browser.close()
